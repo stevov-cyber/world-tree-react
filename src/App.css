@@ -1,0 +1,1408 @@
+/* ============================================
+   ГЛОБАЛЬНЫЕ СТИЛИ
+   ============================================ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body, #root {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+}
+
+body {
+    font-family: 'Roboto', sans-serif;
+    background-color: #0b0c10;
+    color: #c5c6c7;
+}
+
+/* ============================================
+   ГЛАВНАЯ СТРУКТУРА ПРИЛОЖЕНИЯ
+   ============================================ */
+
+.app {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    width: 100%;
+}
+
+.app-header {
+    flex-shrink: 0;
+    background: #1f2833;
+    padding: 15px 30px;
+    border-bottom: 2px solid #d4af37;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header-left .logo {
+    text-decoration: none;
+}
+
+.header-left h1 {
+    font-family: 'Cinzel', serif;
+    color: #d4af37;
+    font-size: 1.8rem;
+    letter-spacing: 2px;
+    margin: 0;
+}
+
+.header-nav {
+    display: flex;
+    gap: 25px;
+}
+
+.header-nav a {
+    color: #c5c6c7;
+    text-decoration: none;
+    font-weight: 300;
+    transition: color 0.3s;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+}
+
+.header-nav a:hover,
+.header-nav a.active {
+    color: #d4af37;
+}
+
+/* Главная область — ЗДЕСЬ СКРОЛЛ */
+.app-main {
+    flex: 1 0 auto;
+    padding-top: 70px;
+    position: relative;
+}
+
+.app-footer {
+    flex-shrink: 0;
+    background: #1f2833;
+    border-top: 2px solid #d4af37;
+    padding: 30px;
+}
+
+.footer-content {
+    display: flex;
+    justify-content: space-between;
+    max-width: 1400px;
+    margin: 0 auto;
+    gap: 30px;
+}
+
+.footer-section h5 {
+    font-family: 'Cinzel', serif;
+    color: #d4af37;
+    margin-bottom: 15px;
+    font-size: 1rem;
+}
+
+.footer-section p {
+    color: #c5c6c7;
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+.footer-section a {
+    color: #c5c6c7;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+.footer-section a:hover {
+    color: #d4af37;
+}
+
+.footer-bottom {
+    text-align: center;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.footer-bottom p {
+    color: #8892b0;
+    font-size: 0.85rem;
+}
+
+/* ============================================
+   ОБЩИЕ СТИЛИ СТРАНИЦ
+   ============================================ */
+
+.page {
+    width: 100%;
+    padding: 40px 60px;
+}
+
+/* ============================================
+   ГЛАВНАЯ СТРАНИЦА
+   ============================================ */
+
+.home-page {
+    padding: 40px 60px;
+}
+
+.hero {
+    text-align: center;
+    padding: 100px 40px;
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.1) 0%, rgba(11, 12, 16, 0.8) 100%);
+    border-radius: 10px;
+    margin-bottom: 60px;
+    border: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.hero h1 {
+    font-family: 'Cinzel', serif;
+    color: #d4af37;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    margin-bottom: 20px;
+    letter-spacing: 3px;
+}
+
+.subtitle {
+    color: #c5c6c7;
+    font-size: clamp(1rem, 2vw, 1.3rem);
+    margin-bottom: 40px;
+}
+
+.hero-buttons {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.btn-large {
+    padding: 18px 40px;
+    font-size: 1.1rem;
+    min-width: 250px;
+}
+
+.features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 30px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.feature-card {
+    background: #1f2833;
+    border: 1px solid #45a29e;
+    border-radius: 10px;
+    padding: 40px 30px;
+    text-align: center;
+    transition: all 0.3s;
+}
+
+.feature-card:hover {
+    border-color: #d4af37;
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(212, 175, 55, 0.2);
+}
+
+.feature-icon {
+    font-size: 3.5rem;
+    margin-bottom: 20px;
+}
+
+.feature-card h3 {
+    font-family: 'Cinzel', serif;
+    color: #d4af37;
+    margin-bottom: 15px;
+    font-size: 1.3rem;
+}
+
+.feature-card p {
+    color: #c5c6c7;
+    line-height: 1.6;
+}
+
+/* ============================================
+   СТРАНИЦА ХРОНИК
+   ============================================ */
+
+.chronicles-page {
+    padding: 40px 60px;
+}
+
+.chronicles-page h1 {
+    font-family: 'Cinzel', serif;
+    color: #d4af37;
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+}
+
+.page-subtitle {
+    color: #8892b0;
+    font-size: 1.1rem;
+    margin-bottom: 40px;
+}
+
+.chronicles-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 25px;
+}
+
+.chronicle-card {
+    background: #1f2833;
+    border: 1px solid #45a29e;
+    border-radius: 10px;
+    padding: 25px;
+    transition: all 0.3s;
+}
+
+.chronicle-card:hover {
+    border-color: #d4af37;
+    box-shadow: 0 8px 25px rgba(212, 175, 55, 0.2);
+}
+
+.chronicle-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.chronicle-avatar {
+    width: 60px;
+    height: 60px;
+    background: #d4af37;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #0b0c10;
+    font-family: 'Cinzel', serif;
+    font-size: 1.8rem;
+    font-weight: bold;
+    margin-right: 20px;
+    flex-shrink: 0;
+}
+
+.chronicle-header h3 {
+    font-family: 'Cinzel', serif;
+    color: #f3e5ab;
+    font-size: 1.3rem;
+    margin-bottom: 5px;
+}
+
+.chronicle-role {
+    color: #45a29e;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.chronicle-dates {
+    color: #8892b0;
+    font-style: italic;
+    margin-bottom: 15px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.chronicle-bio {
+    color: #c5c6c7;
+    line-height: 1.7;
+    font-size: 0.95rem;
+}
+
+/* ============================================
+   СТРАНИЦА О ПРОЕКТЕ
+   ============================================ */
+
+.about-page {
+    padding: 40px 60px;
+    max-width: 1000px;
+}
+
+.about-page h1 {
+    font-family: 'Cinzel', serif;
+    color: #d4af37;
+    font-size: 2.5rem;
+    margin-bottom: 40px;
+}
+
+.about-section {
+    margin-bottom: 40px;
+}
+
+.about-section h2 {
+    font-family: 'Cinzel', serif;
+    color: #d4af37;
+    font-size: 1.8rem;
+    margin-bottom: 20px;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+    padding-bottom: 10px;
+}
+
+.about-section p {
+    color: #c5c6c7;
+    line-height: 1.8;
+    font-size: 1.05rem;
+}
+
+.about-section ul {
+    list-style: none;
+    padding: 0;
+}
+
+.about-section li {
+    color: #c5c6c7;
+    padding: 10px 0;
+    font-size: 1.05rem;
+    border-bottom: 1px solid rgba(69, 162, 158, 0.2);
+}
+
+.tech-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.tech-badge {
+    background: #151a22;
+    border: 1px solid #d4af37;
+    color: #d4af37;
+    padding: 8px 20px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+
+/* ============================================
+   СТРАНИЦА ДРЕВА
+   ============================================ */
+
+.tree-page-wrapper {
+    display: flex;
+    flex-direction: column;
+}
+
+.tree-page {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 70px);
+    padding: 0;
+}
+
+.control-panel {
+    flex-shrink: 0;
+    background: #1f2833;
+    padding: 10px 20px;
+    border-bottom: 1px solid #d4af37;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.canvas-container {
+    flex: 1;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+    background-color: #050608;
+    background-image:
+        linear-gradient(rgba(212, 175, 55, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(212, 175, 55, 0.05) 1px, transparent 1px);
+    background-size: 40px 40px;
+    min-height: 0;
+}
+
+.canvas-wrapper {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4000px;
+    height: 3000px;
+    transform-origin: 0 0;
+}
+
+.connections-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+    overflow: visible;
+}
+
+.connection-line {
+    fill: none;
+    stroke-width: 2;
+    opacity: 0.6;
+}
+
+.nodes-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+}
+
+/* ============================================
+   КАРТОЧКИ И СОЮЗЫ
+   ============================================ */
+
+.king-card {
+    position: absolute;
+    width: 220px;
+    height: 150px;
+    background: #151a22;
+    border: 1px solid #45a29e;
+    border-radius: 8px;
+    padding: 12px;
+    cursor: grab;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+    transition: box-shadow 0.2s, border-color 0.2s;
+    user-select: none;
+    overflow: hidden;       /* ← ДОБАВИТЬ: ничего не вылезет за карточку */
+    display: flex;          /* ← ДОБАВИТЬ */
+    flex-direction: column; /* ← ДОБАВИТЬ */
+}
+
+.union-dot {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid #0b0c10;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+    z-index: 5;
+}
+
+.king-card:hover {
+    box-shadow: 0 12px 25px rgba(212, 175, 55, 0.2);
+    border-color: #d4af37;
+}
+
+.king-card.dragging {
+    cursor: grabbing;
+    box-shadow: 0 15px 35px rgba(212, 175, 55, 0.4);
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+    padding-bottom: 8px;
+    flex-shrink: 0;   /* ← ДОБАВИТЬ: шапка не сжимается */
+}
+
+.card-avatar {
+    width: 40px;
+    height: 40px;
+    background: #d4af37;
+    border-radius: 50%;
+    margin-right: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #0b0c10;
+    font-weight: bold;
+    font-family: 'Cinzel', serif;
+    flex-shrink: 0;
+}
+
+.card-title {
+    font-family: 'Cinzel', serif;
+    color: #f3e5ab;
+    font-size: 1rem;
+    line-height: 1.2;
+    overflow-wrap: break-word;  /* ← ДОБАВИТЬ: длинные имена переносятся */
+}
+
+.card-role {
+    font-size: 0.7rem;
+    color: #45a29e;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 2px;
+    font-weight: bold;
+}
+
+.card-dates {
+    font-size: 0.8rem;
+    color: #8892b0;
+    font-style: italic;
+}
+
+.union-wrapper {
+    cursor: grab;
+    user-select: none;
+}
+
+.union-wrapper:active {
+    cursor: grabbing;
+}
+
+.union-block {
+    position: absolute;
+    width: 160px;
+    height: 40px;
+    background: #0b0c10;
+    border: 2px solid #d4af37;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    color: #f3e5ab;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+    z-index: 3;
+    pointer-events: auto;     /* ← было none, меняем */
+    cursor: inherit;          /* ← было pointer-events: none, убрали ← наследует от обёртки */
+    white-space: nowrap;
+}
+
+.union-block.mistress {
+    border-style: dashed;
+    border-color: #cd5c5c;
+    color: #f0a0a0;
+}
+
+.union-icon {
+    margin-right: 6px;
+    font-size: 1rem;
+}
+
+.dimmed {
+    opacity: 0.2;
+    pointer-events: none;
+}
+
+/* ============================================
+   УПРАВЛЕНИЕ МАСШТАБОМ
+   ============================================ */
+
+.zoom-controls {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+}
+
+.zoom-btn {
+    background: #151a22;
+    border: 1px solid #45a29e;
+    border-radius: 5px;
+    width: 30px;
+    height: 30px;
+    color: #c5c6c7;
+    cursor: pointer;
+    font-size: 1.1rem;
+    transition: all 0.2s;
+}
+
+.zoom-btn:hover {
+    border-color: #d4af37;
+    color: #d4af37;
+}
+
+.zoom-level {
+    color: #f3e5ab;
+    font-size: 0.85rem;
+    min-width: 45px;
+    text-align: center;
+}
+
+/* ============================================
+   ПОИСК И ФИЛЬТРЫ
+   ============================================ */
+
+.search-bar {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.search-box input {
+    background: #151a22;
+    border: 1px solid #45a29e;
+    border-radius: 20px;
+    padding: 7px 12px;
+    color: #c5c6c7;
+    font-size: 0.85rem;
+    width: 180px;
+    transition: all 0.3s;
+}
+
+.search-box input:focus {
+    outline: none;
+    border-color: #d4af37;
+    width: 220px;
+}
+
+.search-bar select {
+    background: #151a22;
+    border: 1px solid #45a29e;
+    border-radius: 20px;
+    padding: 7px 12px;
+    color: #c5c6c7;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.search-bar select:focus {
+    outline: none;
+    border-color: #d4af37;
+}
+
+/* ============================================
+   МОДАЛЬНЫЕ ОКНА
+   ============================================ */
+
+.modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0, 0, 0, 0.8);
+    z-index: 1000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    animation: fadeIn 0.2s;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.modal {
+    background: #1f2833;
+    border: 2px solid #d4af37;
+    border-radius: 10px;
+    padding: 30px;
+    width: 90%;
+    max-width: 500px;
+    max-height: 85vh;
+    overflow-y: auto;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+    animation: slideUp 0.3s;
+}
+
+@keyframes slideUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.modal-title {
+    font-family: 'Cinzel', serif;
+    color: #d4af37;
+    margin-bottom: 20px;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+    padding-bottom: 10px;
+}
+
+.modal-field {
+    margin-bottom: 15px;
+}
+
+.modal-field label {
+    display: block;
+    color: #f3e5ab;
+    font-size: 0.85rem;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.modal-field input,
+.modal-field textarea,
+.modal-field select {
+    width: 100%;
+    padding: 10px;
+    background: #151a22;
+    border: 1px solid #45a29e;
+    border-radius: 5px;
+    color: #c5c6c7;
+    font-family: 'Roboto', sans-serif;
+    font-size: 0.95rem;
+    box-sizing: border-box;
+}
+
+.modal-field textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.modal-field input:focus,
+.modal-field textarea:focus,
+.modal-field select:focus {
+    outline: none;
+    border-color: #d4af37;
+}
+
+.modal-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.btn {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 5px;
+    font-family: 'Cinzel', serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+}
+
+.btn-primary {
+    background: #d4af37;
+    color: #0b0c10;
+}
+
+.btn-primary:hover {
+    background: #f3e5ab;
+}
+
+.btn-secondary {
+    background: transparent;
+    color: #c5c6c7;
+    border: 1px solid #45a29e;
+}
+
+.btn-secondary:hover {
+    border-color: #d4af37;
+    color: #d4af37;
+}
+
+.btn-danger {
+    background: #cd5c5c;
+    color: white;
+}
+
+.btn-danger:hover {
+    background: #b22222;
+}
+
+.bio-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.bio-avatar {
+    width: 70px;
+    height: 70px;
+    background: #d4af37;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #0b0c10;
+    font-family: 'Cinzel', serif;
+    font-size: 2rem;
+    font-weight: bold;
+    margin-right: 20px;
+    flex-shrink: 0;
+}
+
+.bio-name {
+    font-family: 'Cinzel', serif;
+    color: #f3e5ab;
+    font-size: 1.5rem;
+    margin-bottom: 5px;
+}
+
+.bio-role {
+    color: #45a29e;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.bio-dates {
+    color: #8892b0;
+    font-style: italic;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.bio-text {
+    color: #c5c6c7;
+    line-height: 1.7;
+    font-size: 1rem;
+    white-space: pre-wrap;
+    margin-bottom: 20px;
+}
+
+/* ============================================
+   КНОПКА "+"
+   ============================================ */
+
+.fab-button {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 60px;
+    height: 60px;
+    background: #d4af37;
+    color: #0b0c10;
+    border: none;
+    border-radius: 50%;
+    font-size: 2rem;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 5px 20px rgba(212, 175, 55, 0.5);
+    z-index: 100;
+    transition: all 0.3s;
+}
+
+.fab-button:hover {
+    transform: scale(1.1) rotate(90deg);
+    background: #f3e5ab;
+}
+
+/* ============================================
+   МИНИ-КАРТА
+   ============================================ */
+
+.minimap {
+    position: fixed;
+    bottom: 30px;
+    left: 30px;
+    width: 240px;
+    height: 160px;
+    background: rgba(11, 12, 16, 0.95);
+    border: 2px solid #d4af37;
+    border-radius: 8px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.7);
+    z-index: 50;
+    overflow: hidden;
+}
+
+.minimap-header {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    padding: 4px 10px;
+    background: rgba(212, 175, 55, 0.15);
+    border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    color: #f3e5ab;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.minimap-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+}
+
+.minimap-node {
+    fill: #d4af37;
+    stroke: #0b0c10;
+    stroke-width: 1;
+    cursor: pointer;
+}
+
+.minimap-node:hover {
+    fill: #f3e5ab;
+}
+
+.minimap-edge {
+    stroke: #d4af37;
+    stroke-width: 0.5;
+    opacity: 0.4;
+}
+
+.minimap-viewport {
+    fill: rgba(212, 175, 55, 0.15);
+    stroke: #d4af37;
+    stroke-width: 1.5;
+    cursor: grab;
+}
+
+.minimap-viewport:active {
+    cursor: grabbing;
+}
+
+/* ============================================
+   АДАПТИВНОСТЬ
+   ============================================ */
+
+@media (max-width: 768px) {
+    .app-header {
+        flex-direction: column;
+        gap: 15px;
+        padding: 15px 20px;
+    }
+
+    .header-nav {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 15px;
+    }
+
+    .header-left h1 {
+        font-size: 1.4rem;
+    }
+
+    .page {
+        padding: 30px 20px;
+    }
+
+    .hero {
+        padding: 60px 20px;
+    }
+
+    .hero-buttons {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .btn-large {
+        min-width: auto;
+    }
+
+    .footer-content {
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .chronicles-list {
+        grid-template-columns: 1fr;
+    }
+
+    .control-panel {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .search-bar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+/* === ЦВЕТОВАЯ КОДИРОВКА ПОКОЛЕНИЙ === */
+
+/* Базовый стиль карточки с поколением */
+.king-card[class*="gen-"] {
+    transition: background-color 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+
+/* Поколение -5: Прапрадеды */
+.king-card.gen--5 {
+    background: #2d1b4e;
+    border-color: #6b3fa0;
+}
+.king-card.gen--5:hover {
+    box-shadow: 0 12px 25px rgba(107, 63, 160, 0.4);
+}
+
+/* Поколение -4: Прадеды */
+.king-card.gen--4 {
+    background: #3d1f6d;
+    border-color: #8b5fbf;
+}
+.king-card.gen--4:hover {
+    box-shadow: 0 12px 25px rgba(139, 95, 191, 0.4);
+}
+
+/* Поколение -3: Деды */
+.king-card.gen--3 {
+    background: #1f3d6d;
+    border-color: #5f8fbf;
+}
+.king-card.gen--3:hover {
+    box-shadow: 0 12px 25px rgba(95, 143, 191, 0.4);
+}
+
+/* Поколение -2: Праотцы */
+.king-card.gen--2 {
+    background: #1f5d6d;
+    border-color: #5fbfbf;
+}
+.king-card.gen--2:hover {
+    box-shadow: 0 12px 25px rgba(95, 191, 191, 0.4);
+}
+
+/* Поколение -1: Родители */
+.king-card.gen--1 {
+    background: #1f6d4d;
+    border-color: #5fbf8f;
+}
+.king-card.gen--1:hover {
+    box-shadow: 0 12px 25px rgba(95, 191, 143, 0.4);
+}
+
+/* Поколение 0: Карл и современники (золотой) */
+.king-card.gen-0 {
+    background: #6d5d1f;
+    border-color: #d4af37;
+    border-width: 2px;
+}
+.king-card.gen-0:hover {
+    box-shadow: 0 12px 25px rgba(212, 175, 55, 0.5);
+}
+
+/* Поколение 1: Дети */
+.king-card.gen-1 {
+    background: #6d3d1f;
+    border-color: #bf7f5f;
+}
+.king-card.gen-1:hover {
+    box-shadow: 0 12px 25px rgba(191, 127, 95, 0.4);
+}
+
+/* Поколение 2: Внуки */
+.king-card.gen-2 {
+    background: #6d1f1f;
+    border-color: #bf5f5f;
+}
+.king-card.gen-2:hover {
+    box-shadow: 0 12px 25px rgba(191, 95, 95, 0.4);
+}
+
+/* Поколение 3: Правнуки */
+.king-card.gen-3 {
+    background: #5d1f3d;
+    border-color: #bf5f8f;
+}
+.king-card.gen-3:hover {
+    box-shadow: 0 12px 25px rgba(191, 95, 143, 0.4);
+}
+
+/* Аватар тоже красим в цвет поколения */
+.king-card[class*="gen-"] .card-avatar {
+    background: currentColor;
+    color: #0b0c10;
+}
+
+.king-card.gen--5 .card-avatar { background: #6b3fa0; }
+.king-card.gen--4 .card-avatar { background: #8b5fbf; }
+.king-card.gen--3 .card-avatar { background: #5f8fbf; }
+.king-card.gen--2 .card-avatar { background: #5fbfbf; }
+.king-card.gen--1 .card-avatar { background: #5fbf8f; }
+.king-card.gen-0 .card-avatar { background: #d4af37; }
+.king-card.gen-1 .card-avatar { background: #bf7f5f; }
+.king-card.gen-2 .card-avatar { background: #bf5f5f; }
+.king-card.gen-3 .card-avatar { background: #bf5f8f; }
+
+/* === ЛЕГЕНДА ПОКОЛЕНИЙ === */
+.generation-legend {
+    position: fixed;
+    top: 80px;
+    right: 30px;
+    background: rgba(11, 12, 16, 0.95);
+    border: 2px solid #d4af37;
+    border-radius: 8px;
+    padding: 12px 15px;
+    z-index: 50;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.7);
+    max-height: calc(100vh - 120px);
+    overflow-y: auto;
+}
+
+.generation-legend h4 {
+    font-family: 'Cinzel', serif;
+    color: #d4af37;
+    font-size: 0.85rem;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 0.75rem;
+    color: #c5c6c7;
+    cursor: pointer;
+    padding: 3px 6px;
+    border-radius: 4px;
+    transition: background 0.2s;
+}
+
+.legend-item:hover {
+    background: rgba(212, 175, 55, 0.1);
+}
+
+.legend-item.active {
+    background: rgba(212, 175, 55, 0.2);
+}
+
+.legend-color {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.3);
+    flex-shrink: 0;
+}
+
+/* Фильтрация по поколению */
+.king-card.gen-filtered {
+    opacity: 0.15;
+    pointer-events: none;
+}
+
+/* === АНИМАЦИЯ ПОЯВЛЕНИЯ КАРТОЧЕК === */
+
+@keyframes cardAppear {
+    0% {
+        opacity: 0;
+        transform: translateY(30px) scale(0.8);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes unionAppear {
+    0% {
+        opacity: 0;
+        transform: scale(0);
+    }
+    70% {
+        transform: scale(1.1);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes lineDraw {
+    0% {
+        stroke-dashoffset: 1000;
+        opacity: 0;
+    }
+    100% {
+        stroke-dashoffset: 0;
+        opacity: 0.6;
+    }
+}
+
+@keyframes legendAppear {
+    0% {
+        opacity: 0;
+        transform: translateX(20px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Классы для анимации */
+.animate-card {
+    animation: cardAppear 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    opacity: 0; /* Начальное состояние */
+}
+
+.animate-union {
+    animation: unionAppear 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+    opacity: 0;
+}
+
+.animate-line {
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 1000;
+    animation: lineDraw 1s ease-out forwards;
+}
+
+.animate-legend {
+    animation: legendAppear 0.8s ease-out forwards;
+}
+
+/* Отключаем анимацию при перетаскивании */
+.king-card.dragging {
+    animation: none !important;
+    opacity: 1 !important;
+}
+
+/* === ФУТЕР === */
+.site-footer {
+    background: #1f2833;
+    border-top: 2px solid #d4af37;
+    padding: 40px 30px 20px;
+    margin-top: auto; /* Прижимает футер к низу, если контент короткий */
+}
+
+.footer-content {
+    display: flex;
+    justify-content: space-between;
+    gap: 40px;
+    margin-bottom: 20px;
+}
+
+.footer-section h5 {
+    font-family: 'Cinzel', serif;
+    color: #d4af37;
+    margin-bottom: 10px;
+    font-size: 1rem;
+}
+
+.footer-section p {
+    color: #c5c6c7;
+    font-size: 0.9rem;
+    margin-bottom: 5px;
+}
+
+.footer-section a {
+    color: #c5c6c7;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+.footer-section a:hover {
+    color: #d4af37;
+}
+
+.footer-bottom {
+    text-align: center;
+    padding-top: 20px;
+    border-top: 1px solid rgba(212, 175, 55, 0.3);
+}
+
+.footer-bottom p {
+    color: #8892b0;
+    font-size: 0.85rem;
+}
+
+.app {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.app-main {
+    flex: 1;
+    position: relative;
+}
+
+/* === ХЕДЕР С АНИМАЦИЕЙ === */
+.site-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    background: rgba(31, 40, 51, 0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 2px solid #d4af37;
+    z-index: 100;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.site-header.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.site-header.hidden {
+    opacity: 0;
+    transform: translateY(-100%);
+    pointer-events: none;
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 30px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.header-title {
+    font-family: 'Cinzel', serif;
+    color: #d4af37;
+    font-size: 1.8rem;
+    letter-spacing: 2px;
+    margin: 0;
+}
+
+.header-nav {
+    display: flex;
+    gap: 25px;
+}
+
+.nav-link {
+    color: #c5c6c7;
+    text-decoration: none;
+    font-weight: 300;
+    transition: color 0.3s;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    color: #d4af37;
+}
+
+/* === КНОПКА "ВВЕРХ" === */
+.scroll-to-top {
+    position: fixed;
+    bottom: 100px; /* Выше кнопки "+" */
+    right: 30px;
+    width: 50px;
+    height: 50px;
+    background: #d4af37;
+    color: #0b0c10;
+    border: none;
+    border-radius: 50%;
+    font-size: 1.5rem;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
+    z-index: 99;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.scroll-to-top.visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+.scroll-to-top.hidden {
+    opacity: 0;
+    transform: translateY(20px);
+    pointer-events: none;
+}
+
+.scroll-to-top:hover {
+    background: #f3e5ab;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(212, 175, 55, 0.6);
+}
+
+.scroll-to-top:active {
+    transform: translateY(0);
+}

@@ -1,0 +1,48 @@
+/* src/index.css */
+
+/* === СБРОС СТИЛЕЙ === */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* === ГЛОБАЛЬНАЯ ВЫСОТА И ШИРИНА === */
+html, body, #root {
+    min-height: 100%;
+    width: 100%;
+    /* overflow: hidden;  <-- ЭТУ СТРОКУ МЫ УДАЛИЛИ, она блокировала скролл страницы */
+}
+
+/* === БАЗОВЫЕ СТИЛИ ТЕЛА === */
+body {
+    font-family: 'Roboto', sans-serif;
+    background-color: #0b0c10;
+    color: #c5c6c7;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* === КОРНЕВОЙ КОНТЕЙНЕР (без фиксированной ширины!) === */
+#root {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
+    border: none;
+    text-align: left;
+}
+
+/* === СТИЛИ ДЛЯ КОДА (если где-то используется) === */
+code {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 14px;
+    background: #1f2833;
+    color: #d4af37;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
