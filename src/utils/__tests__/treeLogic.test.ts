@@ -1,7 +1,7 @@
 // src/utils/__tests__/treeLogic.test.ts
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { filterNodes, deleteNodeFromTree, addPersonToTree } from '../treeLogic';
+import { filterNodes, deleteNodeFromTree, addPersonToTree, findPath } from '../treeLogic';
 import { Person, TreeData } from '../../types';
 
 // === Мок-данные ===
@@ -244,5 +244,82 @@ describe('addPersonToTree', () => {
         });
         expect(result.nodes[1].x).toBe(350); // 100 + 250
         expect(result.nodes[1].y).toBe(550); // 200 + 350
+    });
+});
+
+// === Тесты для findPath ===
+describe('findPath', () => {
+    // Мок-данные для тестов BFS
+    const bfsTreeData: TreeData = {
+        nodes: [
+            { id: 1, name: 'Карл', role: '', dates: '742-814', bio: '', x: 0, y: 0 },
+            { id: 2, name: 'Хильдегарда', role: '', dates: '758-783', bio: '', x: 100, y: 0 },
+            { id: 3, name: 'Людовик', role: '', dates: '778-840', bio: '', x: 200, y: 200 },
+            { id: 4, name: 'Пипин', role: '', dates: '769-811', bio: '', x: 300, y: 200 },
+            { id: 5, name: 'Карл Лысый', role: '', dates: '823-877', bio: '', x: 400, y: 400 },
+        ],
+        unions: [
+            { id: 'u1', p1: 1, p2: 2, type: 'marriage', label: 'Брак Карла и Хильдегарды' },
+            { id: 'u2', p1: 3, p2: 5, type: 'marriage', label: 'Брак Людовика' },
+        ],
+        edges: [
+            { source: 1, target: 'u1' },
+            { source: 2, target: 'u1' },
+            { source: 'u1', target: 3 },
+            { source: 'u1', target: 4 },
+            { source: 3, target: 'u2' },
+            { source: 5, target: 'u2' },
+            { source: 'u2', target: 5 },
+        ],
+    };
+
+    // Тест 1: Путь от персоны к самой себе
+    it('возвращает массив с одним ID, если fromId === toId', () => {
+        const result = findPath(bfsTreeData, 1, 1);
+        expect(result).toEqual([1]);
+    });
+
+    // Тест 2: Путь между супругами (через union)
+    it('находит путь между супругами', () => {
+        const result = findPath(bfsTreeData, 1, 2);
+        expect(result).toEqual([1, 2]);
+    });
+
+    // Тест 3: Путь от родителя к ребёнку
+    it('находит путь от родителя к ребёнку', () => {
+        const result = findPath(bfsTreeData, 1, 3);
+        expect(result).toEqual([1, 3]);
+    });
+
+    // Тест 4: Путь между дальними родственниками
+    it('находит путь между дедом и внуком', () => {
+        const result = findPath(bfsTreeData, 1, 5);
+        expect(result).toEqual([1, 3, 5]);
+    });
+
+    // Тест 5: Путь в обратном направлении
+    it('находит путь в обратном направлении', () => {
+        const result = findPath(bfsTreeData, 5, 1);
+        expect(result).toEqual([5, 3, 1]);
+    });
+
+    // Тест 6: Путь между несвязанными персонами
+    it('возвращает null, если пути нет', () => {
+        const disconnectedData: TreeData = {
+            nodes: [
+                { id: 1, name: 'A', role: '', dates: '', bio: '', x: 0, y: 0 },
+                { id: 2, name: 'B', role: '', dates: '', bio: '', x: 100, y: 0 },
+            ],
+            unions: [],
+            edges: [],
+        };
+        const result = findPath(disconnectedData, 1, 2);
+        expect(result).toBeNull();
+    });
+
+    // Тест 7: Путь между братом и сестрой (через общего родителя)
+    it('находит путь между siblings', () => {
+        const result = findPath(bfsTreeData, 3, 4);
+        expect(result).toEqual([3, 4]);
     });
 });

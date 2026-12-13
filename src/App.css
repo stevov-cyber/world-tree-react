@@ -1406,3 +1406,27 @@ body {
 .scroll-to-top:active {
     transform: translateY(0);
 }
+
+/* Подсветка пути */
+.king-card.highlighted {
+    box-shadow: 0 0 20px 4px #ffd700;
+    border: 2px solid #ffd700;
+    z-index: 5;
+    transform: scale(1.05);
+    transition: all 0.3s ease;
+}
+
+/* Затемнение карточек вне пути (когда путь активен) */
+.canvas-wrapper.has-path .king-card:not(.highlighted) {
+    opacity: 0.2;
+    filter: grayscale(80%);
+    transition: all 0.3s ease;
+}
+
+/* Подсветка линий на пути */
+.connection-line.path-highlighted {
+    stroke: #ffd700 !important;
+    stroke-width: 4 !important;
+    filter: drop-shadow(0 0 6px #ffd700);
+    z-index: 10;
+}

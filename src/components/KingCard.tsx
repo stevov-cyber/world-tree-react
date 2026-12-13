@@ -11,9 +11,10 @@ interface KingCardProps {
     isFiltered?: boolean;
     animationDelay?: number; // ← НОВЫЙ ПРОП
     unionColor?: string;  // ← ДОБАВИТЬ
+    isHighlighted?: boolean;
 }
 
-function KingCard({ node, onCardClick, onCardDrag, isFiltered, animationDelay = 0, unionColor }: KingCardProps) {
+function KingCard({ node, onCardClick, onCardDrag, isFiltered, animationDelay = 0, unionColor, isHighlighted = false }: KingCardProps) {
     const [isDragging, setIsDragging] = useState(false);
     const [hasAnimated, setHasAnimated] = useState(false); // ← НОВОЕ
     const hasMoved = useRef(false);
@@ -72,7 +73,7 @@ function KingCard({ node, onCardClick, onCardDrag, isFiltered, animationDelay = 
 
     return (
         <div
-            className={`king-card ${genClass} ${isDragging ? 'dragging' : ''} ${isFiltered ? 'gen-filtered' : ''} ${hasAnimated ? 'animate-card' : ''}`}
+            className={`king-card ${genClass} ${isDragging ? 'dragging' : ''} ${isFiltered ? 'gen-filtered' : ''} ${hasAnimated ? 'animate-card' : ''} ${isHighlighted ? 'highlighted' : ''}`}
             style={{
                 left: `${node.x}px`,
                 top: `${node.y}px`,

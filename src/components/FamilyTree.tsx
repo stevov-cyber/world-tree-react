@@ -11,7 +11,7 @@ import GenerationLegend from './GenerationLegend';
 import { defaultData } from '../data';
 import { TreeData, Person, Union, AddPersonForm, Position, ContainerSize } from '../types';
 import { getGeneration } from '../utils/generations';
-import { filterNodes, deleteNodeFromTree, addPersonToTree } from '../utils/treeLogic';
+import { filterNodes, deleteNodeFromTree, addPersonToTree, findPath } from '../utils/treeLogic';
 import { toPng } from 'html-to-image';
 
 const PERSON_W = 220;
@@ -53,6 +53,11 @@ function FamilyTree() {
     const [selectedNode, setSelectedNode] = useState<Person | null>(null);
     const [isBioModalOpen, setIsBioModalOpen] = useState<boolean>(false);
     const [isAddModalOpen, setIsAddModalOpen] = useState<boolean>(false);
+
+    const [isPathModalOpen, setIsPathModalOpen] = useState<boolean>(false);
+    const [pathFromId, setPathFromId] = useState<number | ''>('');
+    const [pathToId, setPathToId] = useState<number | ''>('');
+    const [highlightedPath, setHighlightedPath] = useState<Set<number>>(new Set());
 
     const [searchTerm, setSearchTerm] = useState<string>('');
     const [epochFilter, setEpochFilter] = useState<string>('');
@@ -155,6 +160,31 @@ const handleUnionMouseUp = () => setActiveUnionDrag(null);
         setTreeData(prev => addPersonToTree(prev, data));
         setIsAddModalOpen(false);
     }, []);
+
+    const handleFindPath = () => {
+        if (pathFromId === '' || pathToId === '') {
+            alert('Выбери обе персоны');
+            return;
+        }
+        if (pathFromId === pathToId) {
+            alert('Выбери разные персоны');
+            return;
+        }
+
+        const path = findPath(treeData, pathFromId, pathToId);
+        if (path) {
+            setHighlightedPath(new Set(path));
+            setIsPathModalOpen(false);
+        } else {
+            alert('Путь не найден');
+        }
+    };
+
+    const handleClearPath = () => {
+        setHighlightedPath(new Set());
+        setPathFromId('');
+        setPathToId('');
+    };
 
     // === HANDLERS: pan & zoom ===
     const handleContainerMouseDown = (e: React.MouseEvent) => {
@@ -341,6 +371,22 @@ const handleUnionMouseUp = () => setActiveUnionDrag(null);
                 </button>
                 <button
                     className="action-btn"
+                    onClick={() => setIsPathModalOpen(true)}
+                    title="Найти путь между персонами"
+                >
+                    🔍 Найти путь
+                </button>
+                {highlightedPath.size > 0 && (
+                    <button
+                        className="action-btn"
+                        onClick={handleClearPath}
+                        title="Сбросить подсветку пути"
+                    >
+                        ✕ Сбросить путь
+                    </button>
+                )}
+                <button
+                    className="action-btn"
                     onClick={handleExportPNG}
                     title="Скачать древо как PNG"
                 >
@@ -359,7 +405,7 @@ const handleUnionMouseUp = () => setActiveUnionDrag(null);
                 onContextMenu={(e) => e.preventDefault()}
             >
                 <div
-                    className="canvas-wrapper"
+                    className={`canvas-wrapper ${highlightedPath.size > 0 ? 'has-path' : ''}`}
                     style={{
                         transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
                     }}
@@ -377,6 +423,13 @@ const handleUnionMouseUp = () => setActiveUnionDrag(null);
                             const t = treeData.nodes.find(n => n.id === edge.target)
                                 || unionsWithPositions.find(u => u.id === edge.target);
                             if (!s || !t) return null;
+                            
+                            // Проверяем, является ли edge частью подсвеченного пути
+                            const isPathEdge = highlightedPath.size > 0 && 
+                                ((typeof edge.source === 'number' && highlightedPath.has(edge.source) &&
+                                typeof edge.target === 'number' && highlightedPath.has(edge.target)) ||
+                                (typeof edge.source === 'string' && typeof edge.target === 'number' && highlightedPath.has(edge.target)) ||
+                                (typeof edge.target === 'string' && typeof edge.source === 'number' && highlightedPath.has(edge.source)));
 
                             const sU = 'p1' in s;
                             const tU = 'p1' in t;
@@ -402,8 +455,9 @@ const handleUnionMouseUp = () => setActiveUnionDrag(null);
                                 <path
                                     key={`line-${animationKey}-${idx}`}
                                     d={`M ${x1} ${y1} L ${x1} ${midY} L ${x2} ${midY} L ${x2} ${y2}`}
-                                    className="connection-line animate-line"
-                                    stroke={strokeColor}
+                                    className={`connection-line animate-line ${isPathEdge ? 'path-highlighted' : ''}`}
+                                    stroke={isPathEdge ? '#ffd700' : strokeColor}
+                                    strokeWidth={isPathEdge ? 4 : 2}
                                     style={{ animationDelay: `${lineDelay}ms` }}
                                 />
                             );
@@ -430,6 +484,7 @@ const handleUnionMouseUp = () => setActiveUnionDrag(null);
                                         isFiltered={isFiltered}
                                         animationDelay={animationDelay}
                                         unionColor={childUnionColor[String(node.id)]}
+                                        isHighlighted={highlightedPath.has(node.id)}
                                     />
                                 </div>
                             );
@@ -514,6 +569,39 @@ const handleUnionMouseUp = () => setActiveUnionDrag(null);
                     onClose={() => setIsAddModalOpen(false)}
                     onAdd={handleAddPerson}
                 />
+            )}
+            {isPathModalOpen && (
+                <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && setIsPathModalOpen(false)}>
+                    <div className="modal">
+                        <h3 className="modal-title">Найти путь между персонами</h3>
+                        <div className="modal-field">
+                            <label>От кого</label>
+                            <select value={pathFromId} onChange={(e) => setPathFromId(e.target.value ? Number(e.target.value) : '')}>
+                                <option value="">— Выбери персону —</option>
+                                {treeData.nodes.map(n => (
+                                    <option key={n.id} value={n.id}>{n.name}</option>
+                                ))}
+                            </select>
+                        </div>
+                        <div className="modal-field">
+                            <label>К кому</label>
+                            <select value={pathToId} onChange={(e) => setPathToId(e.target.value ? Number(e.target.value) : '')}>
+                                <option value="">— Выбери персону —</option>
+                                {treeData.nodes.map(n => (
+                                    <option key={n.id} value={n.id}>{n.name}</option>
+                                ))}
+                            </select>
+                        </div>
+                        <div className="modal-buttons">
+                            <button className="btn btn-secondary" onClick={() => setIsPathModalOpen(false)}>
+                                Отмена
+                            </button>
+                            <button className="btn btn-primary" onClick={handleFindPath}>
+                                Найти
+                            </button>
+                        </div>
+                    </div>
+                </div>
             )}
         </div>
     );

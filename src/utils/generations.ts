@@ -1,6 +1,6 @@
 // src/utils/generations.ts
 
-import { PersonNode } from '../types';
+import { Person } from '../types';
 
 // Извлекаем год рождения из строки дат
 export function getBirthYear(dates: string): number | null {
@@ -13,14 +13,14 @@ export function getBirthYear(dates: string): number | null {
 const REFERENCE_YEAR = 742;
 const GENERATION_LENGTH = 30;
 
-export function getGeneration(node: PersonNode): number {
+export function getGeneration(node: Person): number {
     const birthYear = getBirthYear(node.dates);
     if (birthYear === null) return 0;
     return Math.round((birthYear - REFERENCE_YEAR) / GENERATION_LENGTH);
 }
 
 // Палитра цветов по поколениям
-export const GENERATION_COLORS: Record<number, { bg: string; border: string; label: string }> = {
+export const GENERATION_COLORS: Record<string, { bg: string; border: string; label: string }> = {
     '-5': { bg: '#2d1b4e', border: '#6b3fa0', label: 'Прапрадеды (VI в.)' },
     '-4': { bg: '#3d1f6d', border: '#8b5fbf', label: 'Прадеды (нач. VII в.)' },
     '-3': { bg: '#1f3d6d', border: '#5f8fbf', label: 'Деды (сер. VII в.)' },
