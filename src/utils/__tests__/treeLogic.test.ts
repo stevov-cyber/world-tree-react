@@ -1,7 +1,7 @@
 // src/utils/__tests__/treeLogic.test.ts
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { filterNodes, deleteNodeFromTree, addPersonToTree, findPath } from '../treeLogic';
+import { filterNodes, deleteNodeFromTree, addPersonToTree, findPath, getTimeRange, parseDateRange, filterByYearRange, intersectSets } from '../treeLogic';
 import { Person, TreeData } from '../../types';
 
 // === Мок-данные ===
@@ -322,4 +322,125 @@ describe('findPath', () => {
         const result = findPath(bfsTreeData, 3, 4);
         expect(result).toEqual([3, 4]);
     });
+});
+
+describe('getTimeRange', () => {
+  it('возвращает корректный min/max по birthYear и deathYear', () => {
+    const nodes = [
+      { id: 1, name: 'Карл Великий', birthYear: 742, deathYear: 814 } as Person,
+      { id: 2, name: 'Людовик Благочестивый', birthYear: 778, deathYear: 840 } as Person,
+    ];
+    expect(getTimeRange(nodes)).toEqual({ min: 742, max: 840 });
+  });
+
+  it('игнорирует персон без birthYear и deathYear', () => {
+    const nodes = [
+      { id: 1, name: 'Известный король', birthYear: 742, deathYear: 814 } as Person,
+      { id: 2, name: 'Загадочная персона', dates: 'ок. IX в.' } as Person, // нет числовых полей
+    ];
+    expect(getTimeRange(nodes)).toEqual({ min: 742, max: 814 });
+  });
+
+  it('корректно работает, если указан только birthYear', () => {
+    const nodes = [
+      { id: 1, name: 'Персона', birthYear: 1000 } as Person,
+    ];
+    expect(getTimeRange(nodes)).toEqual({ min: 1000, max: 1000 });
+  });
+
+  it('возвращает null для пустого массива', () => {
+    expect(getTimeRange([])).toBeNull();
+  });
+
+  it('возвращает null, если ни у кого в массиве нет годов', () => {
+    const nodes = [
+      { id: 1, name: 'А', dates: 'древность' } as Person,
+      { id: 2, name: 'Б', dates: 'средневековье' } as Person,
+    ];
+    expect(getTimeRange(nodes)).toBeNull();
+  });
+
+  it('корректно работает с отрицательными годами (до н.э.)', () => {
+    const nodes = [
+      { id: 1, name: 'Юлий Цезарь', birthYear: -100, deathYear: -44 } as Person,
+      { id: 2, name: 'Август', birthYear: -63, deathYear: 14 } as Person,
+    ];
+    expect(getTimeRange(nodes)).toEqual({ min: -100, max: 14 });
+  });
+});
+
+describe('parseDateRange', () => {
+  it('достаёт рождение и смерть из диапазона', () => {
+    expect(parseDateRange('742–814')).toEqual({ birth: 742, death: 814 });
+  });
+
+  it('достаёт одно число как рождение', () => {
+    expect(parseDateRange('ок. 800')).toEqual({ birth: 800, death: undefined });
+  });
+
+  it('игнорирует строку без арабских цифр (римские века)', () => {
+    expect(parseDateRange('нач. VIII в.')).toEqual({});
+  });
+
+  it('игнорирует пустую строку', () => {
+    expect(parseDateRange('')).toEqual({});
+  });
+});
+
+describe('filterByYearRange', () => {
+  const nodes: Person[] = [
+    { id: 1, name: 'Карл', birthYear: 742, deathYear: 814 } as Person,
+    { id: 2, name: 'Ранний', birthYear: 600, deathYear: 650 } as Person,
+    { id: 3, name: 'Поздний', birthYear: 900, deathYear: 950 } as Person,
+    { id: 4, name: 'Загадка', dates: 'древность' } as Person, // без годов
+  ];
+
+  it('при null возвращает всех (фильтр выключен)', () => {
+    expect(filterByYearRange(nodes, null)).toEqual(new Set([1, 2, 3, 4]));
+  });
+
+  it('показывает только пересекающихся с диапазоном', () => {
+    const result = filterByYearRange(nodes, [700, 800]);
+    expect(result).toEqual(new Set([1])); // только Карл (742-814) пересекает 700-800
+  });
+
+  it('скрывает персон без годов при активном фильтре', () => {
+    const result = filterByYearRange(nodes, [500, 1000]);
+    expect(result.has(4)).toBe(false); // «Загадка» без годов → скрыта
+    expect(result.has(1)).toBe(true);
+  });
+
+  it('ловит пересечение по краю (death === start)', () => {
+    const result = filterByYearRange(nodes, [814, 850]);
+    expect(result.has(1)).toBe(true); // Карл умер ровно в 814 → пересекает
+  });
+
+  it('ловит пересечение по краю (birth === end)', () => {
+    const result = filterByYearRange(nodes, [650, 742]);
+    expect(result.has(1)).toBe(true); // Карл родился ровно в 742 → пересекает
+    expect(result.has(2)).toBe(true); // Ранний умер ровно в 650 → пересекает
+  });
+
+  it('пустой диапазон (только один год) ловит живущих в тот год', () => {
+    const result = filterByYearRange(nodes, [750, 750]);
+    expect(result).toEqual(new Set([1])); // Карл жил в 750
+  });
+});
+
+describe('intersectSets', () => {
+  it('возвращает только общие элементы', () => {
+    expect(intersectSets(new Set([1, 2, 3]), new Set([2, 3, 4]))).toEqual(new Set([2, 3]));
+  });
+
+  it('пустое пересечение при несовпадении', () => {
+    expect(intersectSets(new Set([1, 2]), new Set([3, 4]))).toEqual(new Set());
+  });
+
+  it('пересечение с пустым = пустое', () => {
+    expect(intersectSets(new Set([1, 2]), new Set())).toEqual(new Set());
+  });
+
+  it('полное совпадение', () => {
+    expect(intersectSets(new Set([1, 2]), new Set([1, 2]))).toEqual(new Set([1, 2]));
+  });
 });

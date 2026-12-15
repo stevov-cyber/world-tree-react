@@ -186,3 +186,90 @@ export function findPath(
 
     return null; // Путь не найден
 }
+
+/**
+ * Извлекает годы из строки вида "742–814" или "ок. 800".
+ * Берёт первое число как рождение, последнее как смерть.
+ * Если чисел нет (например "древность" или "нач. VIII в.") — возвращает пустой объект.
+ */
+export const parseDateRange = (dates: string): { birth?: number; death?: number } => {
+  const matches = dates.match(/\d+/g); // находим все числа в строке
+  if (!matches || matches.length === 0) return {};
+
+  const birth = parseInt(matches[0], 10);
+  const death = matches.length > 1 ? parseInt(matches[matches.length - 1], 10) : undefined;
+
+  return { birth, death };
+};
+
+/**
+ * Вычисляет временной диапазон древа (min/max годы).
+ * Игнорирует персон, у которых отсутствуют birthYear и deathYear.
+ * Возвращает null, если ни у одной персоны нет числовых значений лет.
+ */
+export const getTimeRange = (nodes: Person[]): { min: number; max: number } | null => {
+  const years: number[] = [];
+
+  for (const person of nodes) {
+    // Сначала берём числовое поле, если его нет — парсим из строки dates
+    const parsed = parseDateRange(person.dates || '');
+    const birth = person.birthYear ?? parsed.birth;
+    const death = person.deathYear ?? parsed.death;
+
+    if (birth != null) years.push(birth);
+    if (death != null) years.push(death);
+  }
+
+  if (years.length === 0) return null;
+
+  return { min: Math.min(...years), max: Math.max(...years) };
+};
+
+/**
+ * Возвращает множество ID персон, чья жизнь пересекается с диапазоном лет.
+ * Если range === null — фильтр выключен, возвращаем всех.
+ * Персоны без числовых годов (парсер не нашёл) — игнорируются при активном фильтре.
+ */
+export const filterByYearRange = (
+  nodes: Person[],
+  range: [number, number] | null
+): Set<number> => {
+  // Фильтр выключен → показываем всех (как раньше)
+  if (range === null) {
+    return new Set(nodes.map((n) => n.id));
+  }
+
+  const [start, end] = range;
+  const visible = new Set<number>();
+
+  for (const person of nodes) {
+    // Берём годы из числовых полей, если нет — парсим из строки dates
+    const parsed = parseDateRange(person.dates || '');
+    const birth = person.birthYear ?? parsed.birth;
+
+    // Нет годов → не показываем при активном фильтре
+    if (birth == null) continue;
+
+    const death = person.deathYear ?? parsed.death ?? birth;
+
+    // Пересечение двух отрезков: [birth, death] и [start, end]
+    // Два отрезка пересекаются, если начало одного <= конец другого И наоборот
+    if (birth <= end && death >= start) {
+      visible.add(person.id);
+    }
+  }
+
+  return visible;
+};
+
+/**
+ * Возвращает пересечение двух множеств ID (те, что есть в обоих).
+ * Используется для совмещения фильтров: поиск+эпоха ПЕРЕСЕКАЮТСЯ с годом.
+ */
+export const intersectSets = (a: Set<number>, b: Set<number>): Set<number> => {
+  const result = new Set<number>();
+  for (const id of a) {
+    if (b.has(id)) result.add(id);
+  }
+  return result;
+};

@@ -11,7 +11,8 @@ import GenerationLegend from './GenerationLegend';
 import { defaultData } from '../data';
 import { TreeData, Person, Union, AddPersonForm, Position, ContainerSize } from '../types';
 import { getGeneration } from '../utils/generations';
-import { filterNodes, deleteNodeFromTree, addPersonToTree, findPath } from '../utils/treeLogic';
+import { filterNodes, deleteNodeFromTree, addPersonToTree, findPath, getTimeRange, filterByYearRange, intersectSets } from '../utils/treeLogic';
+import { TimelineAxis } from './TimelineAxis';
 import { toPng } from 'html-to-image';
 
 const PERSON_W = 220;
@@ -62,6 +63,7 @@ function FamilyTree() {
     const [searchTerm, setSearchTerm] = useState<string>('');
     const [epochFilter, setEpochFilter] = useState<string>('');
     const [generationFilter, setGenerationFilter] = useState<number | null>(null);
+    const [selectedTimeRange, setSelectedTimeRange] = useState<[number, number] | null>(null);
 
     const [containerSize, setContainerSize] = useState<ContainerSize>({ width: 800, height: 600 });
     const containerRef = useRef<HTMLDivElement>(null);
@@ -289,11 +291,19 @@ const handleUnionMouseUp = () => setActiveUnionDrag(null);
         }
     };
 
-    // === ФИЛЬТРАЦИЯ: поиск + эпоха ===
-    const filteredNodeIds = useMemo(() => 
-        filterNodes(treeData.nodes, searchTerm, epochFilter),
-        [treeData.nodes, searchTerm, epochFilter]
-    );
+        // === ФИЛЬТРАЦИЯ: поиск + эпоха + ГОД (таймлайн) ===
+    const filteredNodeIds = useMemo(() => {
+        // 1. Сначала обычный фильтр (поиск + эпоха)
+        const base = filterNodes(treeData.nodes, searchTerm, epochFilter);
+        // 2. Если год не выделен — возвращаем как раньше (таймлайн не мешает)
+        if (!selectedTimeRange) return base;
+        // 3. Иначе пересекаем с годовым фильтром
+        const byYear = filterByYearRange(treeData.nodes, selectedTimeRange);
+        return intersectSets(base, byYear);
+    }, [treeData.nodes, searchTerm, epochFilter, selectedTimeRange]);
+
+        // === ВЫЧИСЛЕНИЕ ВРЕМЕННОГО ДИАПАЗОНА ДЛЯ ТАЙМЛАЙНА ===
+    const timeRange = useMemo(() => getTimeRange(treeData.nodes), [treeData.nodes]);
 
     // === Список всех поколений для легенды ===
     const allGenerations = useMemo(() => {
@@ -393,6 +403,19 @@ const handleUnionMouseUp = () => setActiveUnionDrag(null);
                     📸 Экспорт PNG
                 </button>
             </div>
+
+            {/* === ШКАЛА ВРЕМЕНИ (интерактивная) === */}
+            {timeRange && (
+                <div className="timeline-wrapper" style={{ padding: '0 20px', marginBottom: '10px' }}>
+                    <TimelineAxis
+                        minYear={timeRange.min}
+                        maxYear={timeRange.max}
+                        nodes={treeData.nodes}
+                        selectedRange={selectedTimeRange}
+                        onRangeChange={setSelectedTimeRange}
+                    />
+                </div>
+            )}
 
             {/* ✅ УБРАН onWheel — теперь обработчик нативный через useEffect */}
             <div

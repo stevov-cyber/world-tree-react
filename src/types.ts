@@ -6,6 +6,8 @@ export interface Person {
     name: string;
     role: string;
     dates: string;
+    birthYear?: number;     // ← ДОБАВЛЯЕМ: для логики таймлайна и сортировки
+    deathYear?: number;     // ← ДОБАВЛЯЕМ: для логики таймлайна и сортировки
     bio: string;
     x: number;
     y: number;

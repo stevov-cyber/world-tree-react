@@ -1430,3 +1430,14 @@ body {
     filter: drop-shadow(0 0 6px #ffd700);
     z-index: 10;
 }
+
+.timeline-wrapper {
+  background: rgba(255, 255, 255, 0.02);
+  border-top: 1px solid rgba(212, 175, 55, 0.15);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.15);
+}
+
+.king-card.gen-filtered {
+  opacity: 0.3 !important;
+  pointer-events: none;
+}
