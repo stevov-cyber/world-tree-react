@@ -1109,8 +1109,8 @@ body {
 
 /* === ЛЕГЕНДА ПОКОЛЕНИЙ === */
 .generation-legend {
-    position: fixed;
-    top: 80px;
+    position: absolute;   /* было fixed */
+    top: 20px;            /* было 80px */
     right: 30px;
     background: rgba(11, 12, 16, 0.95);
     border: 2px solid #d4af37;
@@ -1204,15 +1204,21 @@ body {
     }
 }
 
+/* Было:
 @keyframes legendAppear {
-    0% {
-        opacity: 0;
-        transform: translateX(20px);
-    }
-    100% {
-        opacity: 1;
-        transform: translateX(0);
-    }
+    0% { opacity: 0; transform: translateX(20px); }
+    100% { opacity: 1; transform: translateX(0); }
+}
+*/
+
+/* Стало — только прозрачность, без transform: */
+@keyframes legendAppear {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+}
+
+.animate-legend {
+    animation: legendAppear 0.8s ease-out forwards;
 }
 
 /* Классы для анимации */

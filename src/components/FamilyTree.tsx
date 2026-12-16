@@ -150,7 +150,7 @@ function FamilyTree() {
         }));
     };
 
-const handleUnionMouseUp = () => setActiveUnionDrag(null);
+    const handleUnionMouseUp = () => setActiveUnionDrag(null);
 
     const handleDeleteNode = useCallback((nodeId: number) => {
         setTreeData(prev => deleteNodeFromTree(prev, nodeId));
@@ -191,6 +191,7 @@ const handleUnionMouseUp = () => setActiveUnionDrag(null);
     // === HANDLERS: pan & zoom ===
     const handleContainerMouseDown = (e: React.MouseEvent) => {
         if (e.target instanceof HTMLElement && e.target.closest('.king-card')) return;
+        if (e.target instanceof HTMLElement && e.target.closest('.generation-legend')) return; // ← НОВОЕ: клики по легенде не должны двигать холст
         if (e.button === 2 || (e.button === 0 && e.shiftKey)) {
             setIsPanning(true);
             panStart.current = { x: e.clientX, y: e.clientY };
@@ -227,25 +228,20 @@ const handleUnionMouseUp = () => setActiveUnionDrag(null);
         btn.textContent = '⏳ Генерация...';
         btn.disabled = true;
 
-        // Сохраняем текущий transform (pan/zoom), чтобы потом вернуть
         const originalTransform = canvasWrapper.style.transform;
 
         try {
-            // 1. Временно убираем transform — чтобы захватить весь canvas целиком
             canvasWrapper.style.transform = 'none';
             await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
-            // 2. Делаем полный снимок canvas
             const fullDataUrl = await toPng(canvasWrapper, {
                 backgroundColor: '#050608',
                 pixelRatio: 1,
                 cacheBust: true,
             });
 
-            // 3. Сразу возвращаем transform, чтобы пользователь не увидел мерцание
             canvasWrapper.style.transform = originalTransform;
 
-            // 4. Вычисляем реальные границы древа (min/max по всем карточкам и союзам)
             const PADDING = 60;
             const xsMin = [...treeData.nodes.map(n => n.x), ...unionsWithPositions.map(u => u.x)];
             const ysMin = [...treeData.nodes.map(n => n.y), ...unionsWithPositions.map(u => u.y)];
@@ -259,7 +255,6 @@ const handleUnionMouseUp = () => setActiveUnionDrag(null);
             const cropW = maxX - minX;
             const cropH = maxY - minY;
 
-            // 5. Обрезаем картинку через canvas API
             const img = new Image();
             img.src = fullDataUrl;
             await new Promise((resolve, reject) => {
@@ -276,7 +271,6 @@ const handleUnionMouseUp = () => setActiveUnionDrag(null);
             ctx.fillRect(0, 0, cropW, cropH);
             ctx.drawImage(img, minX, minY, cropW, cropH, 0, 0, cropW, cropH);
 
-            // 6. Скачиваем обрезанный PNG
             const link = document.createElement('a');
             link.download = `world-tree-${Date.now()}.png`;
             link.href = cropCanvas.toDataURL('image/png');
@@ -291,18 +285,15 @@ const handleUnionMouseUp = () => setActiveUnionDrag(null);
         }
     };
 
-        // === ФИЛЬТРАЦИЯ: поиск + эпоха + ГОД (таймлайн) ===
+    // === ФИЛЬТРАЦИЯ: поиск + эпоха + ГОД (таймлайн) ===
     const filteredNodeIds = useMemo(() => {
-        // 1. Сначала обычный фильтр (поиск + эпоха)
         const base = filterNodes(treeData.nodes, searchTerm, epochFilter);
-        // 2. Если год не выделен — возвращаем как раньше (таймлайн не мешает)
         if (!selectedTimeRange) return base;
-        // 3. Иначе пересекаем с годовым фильтром
         const byYear = filterByYearRange(treeData.nodes, selectedTimeRange);
         return intersectSets(base, byYear);
     }, [treeData.nodes, searchTerm, epochFilter, selectedTimeRange]);
 
-        // === ВЫЧИСЛЕНИЕ ВРЕМЕННОГО ДИАПАЗОНА ДЛЯ ТАЙМЛАЙНА ===
+    // === ВЫЧИСЛЕНИЕ ВРЕМЕННОГО ДИАПАЗОНА ДЛЯ ТАЙМЛАЙНА ===
     const timeRange = useMemo(() => getTimeRange(treeData.nodes), [treeData.nodes]);
 
     // === Список всех поколений для легенды ===
@@ -354,7 +345,7 @@ const handleUnionMouseUp = () => setActiveUnionDrag(null);
         });
         return map;
     }, [treeData.edges, unionMeta]);
-    
+
     // === RENDER ===
     return (
         <div className="tree-page">
@@ -417,7 +408,6 @@ const handleUnionMouseUp = () => setActiveUnionDrag(null);
                 </div>
             )}
 
-            {/* ✅ УБРАН onWheel — теперь обработчик нативный через useEffect */}
             <div
                 className="canvas-container"
                 ref={containerRef}
@@ -446,13 +436,12 @@ const handleUnionMouseUp = () => setActiveUnionDrag(null);
                             const t = treeData.nodes.find(n => n.id === edge.target)
                                 || unionsWithPositions.find(u => u.id === edge.target);
                             if (!s || !t) return null;
-                            
-                            // Проверяем, является ли edge частью подсвеченного пути
-                            const isPathEdge = highlightedPath.size > 0 && 
+
+                            const isPathEdge = highlightedPath.size > 0 &&
                                 ((typeof edge.source === 'number' && highlightedPath.has(edge.source) &&
-                                typeof edge.target === 'number' && highlightedPath.has(edge.target)) ||
-                                (typeof edge.source === 'string' && typeof edge.target === 'number' && highlightedPath.has(edge.target)) ||
-                                (typeof edge.target === 'string' && typeof edge.source === 'number' && highlightedPath.has(edge.source)));
+                                    typeof edge.target === 'number' && highlightedPath.has(edge.target)) ||
+                                    (typeof edge.source === 'string' && typeof edge.target === 'number' && highlightedPath.has(edge.target)) ||
+                                    (typeof edge.target === 'string' && typeof edge.source === 'number' && highlightedPath.has(edge.source)));
 
                             const sU = 'p1' in s;
                             const tU = 'p1' in t;
@@ -461,13 +450,11 @@ const handleUnionMouseUp = () => setActiveUnionDrag(null);
                             const x1 = s.x + sW / 2, y1 = s.y + sH;
                             const x2 = t.x + tW / 2, y2 = t.y;
 
-                            // цвет = цвет союза (и жена, и дети одного брака одного цвета)
                             const sMeta = sU ? unionMeta[String(edge.source)] : null;
                             const tMeta = tU ? unionMeta[String(edge.target)] : null;
                             const colorMeta = sMeta || tMeta;
                             const strokeColor = colorMeta ? colorMeta.color : '#d4af37';
 
-                            // у каждого союза своя горизонтальная шина
                             const busOffset = sMeta ? 40 + sMeta.index * 18 : (y2 - y1) / 2;
                             let midY = y1 + busOffset;
                             midY = Math.min(midY, y2 - 15);
@@ -528,38 +515,39 @@ const handleUnionMouseUp = () => setActiveUnionDrag(null);
 
                             const animationDelay = UNION_BASE_DELAY + index * UNION_STAGGER;
 
-    return (
-        <div
-            key={`union-${animationKey}-${union.id}`}
-            className={`union-wrapper ${(!p1Visible || !p2Visible || isUnionGenFiltered) ? 'dimmed' : ''}`}
-            style={{
-                position: 'absolute',
-                left: `${union.x}px`,
-                top: `${union.y}px`,
-                zIndex: activeUnionDrag === union.id ? 10 : 3,
-            }}
-            onMouseDown={(e) => handleUnionMouseDown(e, union)}
-            onMouseMove={(e) => handleUnionMouseMove(e, union)}
-            onMouseUp={handleUnionMouseUp}
-            onMouseLeave={handleUnionMouseUp}
-        >
-            <UnionBlock
-                union={union}
-                animationDelay={animationDelay}
-            />
-        </div>
-    );
-})}
+                            return (
+                                <div
+                                    key={`union-${animationKey}-${union.id}`}
+                                    className={`union-wrapper ${(!p1Visible || !p2Visible || isUnionGenFiltered) ? 'dimmed' : ''}`}
+                                    style={{
+                                        position: 'absolute',
+                                        left: `${union.x}px`,
+                                        top: `${union.y}px`,
+                                        zIndex: activeUnionDrag === union.id ? 10 : 3,
+                                    }}
+                                    onMouseDown={(e) => handleUnionMouseDown(e, union)}
+                                    onMouseMove={(e) => handleUnionMouseMove(e, union)}
+                                    onMouseUp={handleUnionMouseUp}
+                                    onMouseLeave={handleUnionMouseUp}
+                                >
+                                    <UnionBlock
+                                        union={union}
+                                        animationDelay={animationDelay}
+                                    />
+                                </div>
+                            );
+                        })}
                     </div>
                 </div>
-            </div>
 
-            <div className="animate-legend" key={`legend-${animationKey}`}>
-                <GenerationLegend
-                    generations={allGenerations}
-                    activeFilter={generationFilter}
-                    onFilterChange={setGenerationFilter}
-                />
+                {/* === ЛЕГЕНДА ВНУТРИ ОБЛАСТИ ДРЕВА (перенесена сюда) === */}
+                <div className="animate-legend" key={`legend-${animationKey}`}>
+                    <GenerationLegend
+                        generations={allGenerations}
+                        activeFilter={generationFilter}
+                        onFilterChange={setGenerationFilter}
+                    />
+                </div>
             </div>
 
             <Minimap
