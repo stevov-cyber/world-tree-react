@@ -91,9 +91,10 @@ GitHub: https://github.com/tevov-cyber/world-tree-react (публичный, MIT
   - `KingCard.test.tsx` — 15 тестов
   - `BioModal.test.tsx` — 11 тестов
   - `AddPersonModal.test.tsx` — 12 тестов
-- **E2E (Playwright):** 3 теста
+- **E2E (Playwright):** 4 теста
   - `e2e/tree.spec.ts` — навигация, экспорт PNG
   - `src/test/setup.ts` — setup для тестов
+  - `e2e/tree.spec.ts` — навигация, экспорт PNG, таймлайн drag-and-drop
 
 ### Покрытие (coverage)
 - `src/utils/` — **98.59%** Statements, 100% Functions

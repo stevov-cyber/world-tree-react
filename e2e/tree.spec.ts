@@ -26,3 +26,50 @@ test.describe('Мировое Древо - главная страница', () 
         await expect(exportBtn).toBeVisible();
     });
 });
+
+test.describe('Таймлайн - фильтрация по годам', () => {
+    test('drag на шкале времени фильтрует карточки', async ({ page }) => {
+        // 1. Открываем страницу древа
+        await page.goto('http://localhost:5173/tree');
+        
+        // 2. Ждём, что шкала времени появилась
+        const timeline = page.locator('.timeline-wrapper svg');
+        await expect(timeline).toBeVisible();
+        
+        // 3. Получаем координаты SVG-элемента
+        const box = await timeline.boundingBox();
+        if (!box) throw new Error('Timeline SVG not found');
+        
+        // Вычисляем точки для drag (30% и 50% ширины)
+        const startX = box.x + box.width * 0.3;
+        const endX = box.x + box.width * 0.5;
+        const centerY = box.y + box.height / 2;
+        
+        // 4. Делаем drag: зажимаем мышь, тянем, отпускаем
+        await page.mouse.move(startX, centerY);
+        await page.mouse.down();
+        await page.waitForTimeout(50); // Небольшая задержка для надёжности
+        await page.mouse.move(endX, centerY);
+        await page.waitForTimeout(50);
+        await page.mouse.up();
+        
+        // 5. Проверяем, что появилась рамка выделения
+        const selection = page.locator('[data-testid="timeline-selection"]');
+        await expect(selection).toBeVisible();
+        
+        // 6. Проверяем, что есть затемнённые карточки (Playwright-стиль)
+        const dimmedCards = page.locator('.king-card.gen-filtered');
+        await expect(dimmedCards).not.toHaveCount(0);
+        
+        // 7. Нажимаем кнопку «× сбросить»
+        const resetBtn = page.getByText('× сбросить');
+        await expect(resetBtn).toBeVisible();
+        await resetBtn.click();
+        
+        // 8. Проверяем, что выделение исчезло
+        await expect(selection).not.toBeVisible();
+        
+        // 9. Проверяем, что карточки снова яркие (нет gen-filtered)
+        await expect(dimmedCards).toHaveCount(0);
+    });
+});
