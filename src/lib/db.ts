@@ -2,11 +2,8 @@
 import { supabase } from './supabase';
 import { TreeData, Person, Union } from '../types';
 
-// Тип элемента edges выводим из TreeData — не зависим от имени типа в types.ts
 type Edge = TreeData['edges'][number];
 
-// Строка таблицы persons → Person.
-// Несоответствие имён (status в БД = role в React) живёт ТОЛЬКО здесь.
 function rowToPerson(row: any): Person {
   return {
     id: row.id,
@@ -25,20 +22,22 @@ function rowToUnion(row: any): Union {
   return { id: row.id, p1: row.p1, p2: row.p2, type: row.type, label: row.label };
 }
 
-// 'u101' → строка, '101' → число. Иначе граф связей сломается.
 function parseRef(v: string): number | string {
   return v.startsWith('u') ? v : Number(v);
 }
+
 function rowToEdge(row: any): Edge {
   return { source: parseRef(row.source), target: parseRef(row.target) };
 }
 
 /**
- * Читает всё дерево из Supabase тремя параллельными запросами.
- * Бросает исключение при любой ошибке — чтобы UI показал понятный экран,
- * а не молча отрисовал пустоту.
+ * Читает дерево из Supabase.
+ * Если клиент не инициализирован (нет env) — возвращает null.
+ * Компонент FamilyTree использует defaultData как fallback.
  */
-export async function loadTree(): Promise<TreeData> {
+export async function loadTree(): Promise<TreeData | null> {
+  if (!supabase) return null;
+
   const [pRes, uRes, eRes] = await Promise.all([
     supabase.from('persons').select('*'),
     supabase.from('unions').select('*'),

@@ -23,6 +23,10 @@ GitHub: https://github.com/tevov-cyber/world-tree-react (публичный, MIT
 ✅ Git + GitHub + CI/CD (GitHub Actions)
 ✅ Хедер исчезает при скролле, футер внизу, кнопка "вверх"
 ✅ Интерактивный таймлайн (шкала времени) с фильтрацией по годам и drag-and-drop выделением
+✅ Drag-to-select на таймлайне (SVG + mouse events)
+✅ Парсер дат из строк (parseDateRange) для legacy данных
+✅ E2E-тест на таймлайн (Playwright drag-and-drop)
+✅ 119 тестов (было 80) — +39 тестов
 
 ## Планы
 - Таймлайн (шкала времени)
@@ -83,14 +87,15 @@ GitHub: https://github.com/tevov-cyber/world-tree-react (публичный, MIT
 ## Тестирование
 
 ### Статистика
-- **Всего тестов:** 115 (все зелёные)
-- **Unit (Vitest):** 42 теста
+- **Всего тестов:** 119 (все зелёные)
+- **Unit (Vitest):** 52 теста
   - `generations.test.ts` — 18 тестов
-  - `treeLogic.test.ts` — 24 теста (включая 7 на BFS findPath)
-- **Integration (Vitest + RTL):** 38 тестов
+  - `treeLogic.test.ts` — 34 теста (включая parseDateRange, filterByYearRange, intersectSets и 7 на BFS findPath)
+- **Integration (Vitest + RTL):** 47 тестов
   - `KingCard.test.tsx` — 15 тестов
   - `BioModal.test.tsx` — 11 тестов
   - `AddPersonModal.test.tsx` — 12 тестов
+  - `TimelineAxis.test.tsx` — 9 тестов (рендер, ARIA, percentToYear, маркеры)
 - **E2E (Playwright):** 4 теста
   - `e2e/tree.spec.ts` — навигация, экспорт PNG
   - `src/test/setup.ts` — setup для тестов

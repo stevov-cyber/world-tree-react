@@ -118,18 +118,19 @@ function FamilyTree() {
         };
     }, [handleWheel]);
 
-        // === ЗАГРУЗКА ДРЕВА ИЗ SUPABASE ===
+            // === ЗАГРУЗКА ДРЕВА ИЗ SUPABASE ===
     useEffect(() => {
         loadTree()
             .then((data) => {
-                // Защита: если вдруг вернули пустоту — не затираем localStorage-данные
-                if (data.nodes.length > 0) setTreeData(data);
+                if (data && data.nodes.length > 0) {
+                    setTreeData(data);
+                }
                 setIsLoading(false);
             })
             .catch((err) => {
                 console.error('Supabase loadTree failed:', err);
                 setLoadError(err.message);
-                setIsLoading(false); // показываем fallback из localStorage, не вешаем UI
+                setIsLoading(false);
             });
     }, []);
 
