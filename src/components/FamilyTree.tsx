@@ -11,10 +11,11 @@ import GenerationLegend from './GenerationLegend';
 import { defaultData } from '../data';
 import { TreeData, Person, Union, AddPersonForm, Position, ContainerSize } from '../types';
 import { getGeneration } from '../utils/generations';
-import { filterNodes, deleteNodeFromTree, addPersonToTree, findPath, getTimeRange, filterByYearRange, intersectSets } from '../utils/treeLogic';
+import { filterNodes, findPath, getTimeRange, filterByYearRange, intersectSets } from '../utils/treeLogic';
 import { TimelineAxis } from './TimelineAxis';
 import { toPng } from 'html-to-image';
-import { loadTree } from '../lib/db';
+
+import { loadTree, addPerson, deletePerson, updatePersonPosition } from '../lib/db';
 
 const PERSON_W = 220;
 const PERSON_H = 150;
@@ -147,6 +148,14 @@ function FamilyTree() {
                 n.id === nodeId ? { ...n, x: newX, y: newY } : n
             ),
         }));
+
+        // Debounce: отправляем в БД только когда мышь остановилась
+        clearTimeout((window as any).__dragTimeout);
+        (window as any).__dragTimeout = setTimeout(() => {
+            updatePersonPosition(nodeId, newX, newY).catch((err: Error) => {
+                console.error('Failed to update position:', err);
+            });
+        }, 300);
     }, []);
 
     const handleUnionMouseDown = (e: React.MouseEvent, union: UnionWithPosition) => {
@@ -173,14 +182,46 @@ function FamilyTree() {
     const handleUnionMouseUp = () => setActiveUnionDrag(null);
 
     const handleDeleteNode = useCallback((nodeId: number) => {
-        setTreeData(prev => deleteNodeFromTree(prev, nodeId));
-        setIsBioModalOpen(false);
+        deletePerson(nodeId)
+            .then(() => {
+                setTreeData(prev => ({
+                    ...prev,
+                    nodes: prev.nodes.filter(n => n.id !== nodeId),
+                    unions: prev.unions.filter(u => u.p1 !== nodeId && u.p2 !== nodeId),
+                    edges: prev.edges.filter(e => e.source !== nodeId && e.target !== nodeId),
+                }));
+                setIsBioModalOpen(false);
+            })
+            .catch((err: Error) => {
+                console.error('Failed to delete person:', err);
+                alert('Не удалось удалить персону');
+            });
     }, []);
 
     // === HANDLERS: добавление персоны ===
-    const handleAddPerson = useCallback((data: AddPersonForm) => {
-        setTreeData(prev => addPersonToTree(prev, data));
-        setIsAddModalOpen(false);
+        const handleAddPerson = useCallback((data: AddPersonForm) => {
+        addPerson({
+            name: data.name,
+            role: data.role,
+            dates: data.dates,
+            bio: data.bio,
+            x: Math.floor(100 + Math.random() * 500),
+            y: Math.floor(100 + Math.random() * 300),
+            relation: data.relation,
+            parentId: data.parentId,
+            unionLabel: data.unionLabel,
+        })
+            .then((newPerson: Person) => {
+                setTreeData(prev => ({
+                    ...prev,
+                    nodes: [...prev.nodes, newPerson],
+                }));
+                setIsAddModalOpen(false);
+            })
+            .catch((err: Error) => {
+                console.error('Failed to add person:', err);
+                alert('Не удалось добавить персону');
+            });
     }, []);
 
     const handleFindPath = () => {
