@@ -14,6 +14,7 @@ import { getGeneration } from '../utils/generations';
 import { filterNodes, deleteNodeFromTree, addPersonToTree, findPath, getTimeRange, filterByYearRange, intersectSets } from '../utils/treeLogic';
 import { TimelineAxis } from './TimelineAxis';
 import { toPng } from 'html-to-image';
+import { loadTree } from '../lib/db';
 
 const PERSON_W = 220;
 const PERSON_H = 150;
@@ -65,6 +66,9 @@ function FamilyTree() {
     const [generationFilter, setGenerationFilter] = useState<number | null>(null);
     const [selectedTimeRange, setSelectedTimeRange] = useState<[number, number] | null>(null);
 
+        const [isLoading, setIsLoading] = useState<boolean>(true);
+    const [loadError, setLoadError] = useState<string | null>(null);
+
     const [containerSize, setContainerSize] = useState<ContainerSize>({ width: 800, height: 600 });
     const containerRef = useRef<HTMLDivElement>(null);
 
@@ -113,6 +117,21 @@ function FamilyTree() {
             el.removeEventListener('wheel', handleWheel);
         };
     }, [handleWheel]);
+
+        // === ЗАГРУЗКА ДРЕВА ИЗ SUPABASE ===
+    useEffect(() => {
+        loadTree()
+            .then((data) => {
+                // Защита: если вдруг вернули пустоту — не затираем localStorage-данные
+                if (data.nodes.length > 0) setTreeData(data);
+                setIsLoading(false);
+            })
+            .catch((err) => {
+                console.error('Supabase loadTree failed:', err);
+                setLoadError(err.message);
+                setIsLoading(false); // показываем fallback из localStorage, не вешаем UI
+            });
+    }, []);
 
     // === HANDLERS: карточки ===
     const handleCardClick = useCallback((node: Person) => {
@@ -349,6 +368,16 @@ function FamilyTree() {
     // === RENDER ===
     return (
         <div className="tree-page">
+                        {isLoading && (
+                <div style={{ position: 'absolute', top: 10, left: '50%', transform: 'translateX(-50%)', zIndex: 200, color: '#d4af37', fontSize: '14px' }}>
+                    ⏳ Загрузка древа из базы…
+                </div>
+            )}
+            {loadError && (
+                <div style={{ position: 'absolute', top: 30, left: '50%', transform: 'translateX(-50%)', zIndex: 200, color: '#cd5c5c', fontSize: '13px' }}>
+                    ⚠️ База недоступна, показаны локальные данные: {loadError}
+                </div>
+            )}
             <div className="control-panel">
                 <SearchBar
                     nodes={treeData.nodes}
