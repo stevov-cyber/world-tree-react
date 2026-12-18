@@ -132,6 +132,43 @@ describe('db.addPerson', () => {
       addPerson({ name: 'X', role: '', dates: '', bio: '', x: 0, y: 0 })
     ).rejects.toThrow('addPerson: fail');
   });
+
+  it('создает union и edges для child с обоими родителями', async () => {
+    const returned = { id: 999, name: 'Ребёнок', status: '', dates: '', bio: '', x: 0, y: 0 };
+    const mockInsert = vi.fn().mockReturnThis();
+    const mockSelect = vi.fn().mockReturnThis();
+    const mockSingle = vi.fn().mockResolvedValue({ data: returned, error: null });
+    const mockOr = vi.fn().mockResolvedValue({ data: [], error: null });
+
+    mockFrom.mockImplementation((table: string) => {
+      if (table === 'persons') {
+        return { insert: mockInsert, select: mockSelect, single: mockSingle };
+      }
+      if (table === 'unions') {
+        return { insert: mockInsert, select: mockSelect, or: mockOr };
+      }
+      if (table === 'edges') {
+        return { insert: mockInsert, or: mockOr };
+      }
+      return { insert: mockInsert };
+    });
+
+    await addPerson({
+      name: 'Ребёнок',
+      role: '',
+      dates: '',
+      bio: '',
+      x: 0,
+      y: 0,
+      relation: 'child',
+      fatherId: 110,
+      motherId: 111,
+    });
+
+    expect(mockInsert).toHaveBeenCalledWith([
+      { id: expect.stringMatching(/^u\d+$/), p1: 110, p2: 111, type: 'marriage', label: 'Родительский союз' },
+    ]);
+  });
 });
 
 describe('db.deletePerson', () => {

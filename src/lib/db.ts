@@ -58,7 +58,8 @@ export async function loadTree(): Promise<TreeData | null> {
 export async function addPerson(
   person: Omit<Person, 'id'> & {
     relation?: string;
-    parentId?: number | null;
+    fatherId?: number | null;
+    motherId?: number | null;
     unionLabel?: string | null;
   }
 ): Promise<Person> {
@@ -86,55 +87,127 @@ export async function addPerson(
 
   const newPerson = rowToPerson(data);
 
-  // Если есть parentId и relation === 'child' — связываем с родителем
-  if (person.relation === 'child' && person.parentId) {
-    // Ищем существующий union родителя
-    const { data: existingUnions } = await supabase
-      .from('unions')
-      .select('*')
-      .or(`p1.eq.${person.parentId},p2.eq.${person.parentId}`);
+  // === ЛОГИКА ДЛЯ 'child' ===
+  if (person.relation === 'child') {
+    const fatherId = person.fatherId;
+    const motherId = person.motherId;
 
-    let unionId: string;
-    if (existingUnions && existingUnions.length > 0) {
-      unionId = existingUnions[0].id;
-    } else {
-      // Создаём новый union
-      const newUnionId = 'u' + Date.now();
-      await supabase.from('unions').insert([
-        {
-          id: newUnionId,
-          p1: person.parentId,
-          p2: newPerson.id,
-          type: 'marriage',
-          label: 'Родительский союз',
-        },
+    if (fatherId && motherId) {
+      // Оба родителя указаны — ищем существующий union
+      const { data: existingUnions } = await supabase
+        .from('unions')
+        .select('*')
+        .or(`and(p1.eq.${fatherId},p2.eq.${motherId}),and(p1.eq.${motherId},p2.eq.${fatherId})`);
+
+      let unionId: string;
+      if (existingUnions && existingUnions.length > 0) {
+        // Нашли union — используем его
+        unionId = existingUnions[0].id;
+      } else {
+        // Union не найден — создаём новый
+        const newUnionId = 'u' + Date.now();
+        const { error: unionError } = await supabase.from('unions').insert([
+          {
+            id: newUnionId,
+            p1: fatherId,
+            p2: motherId,
+            type: 'marriage',
+            label: 'Родительский союз',
+          },
+        ]);
+        if (unionError) throw new Error('addPerson union: ' + unionError.message);
+        unionId = newUnionId;
+      }
+
+      // Добавляем edges: отец → union, мать → union, union → ребёнок
+      const { error: edgesError } = await supabase.from('edges').insert([
+        { source: String(fatherId), target: unionId },
+        { source: String(motherId), target: unionId },
+        { source: unionId, target: String(newPerson.id) },
       ]);
-      unionId = newUnionId;
-    }
+      if (edgesError) throw new Error('addPerson edges: ' + edgesError.message);
+    } else if (fatherId) {
+      // Только отец — ищем любой его union или создаём с p2=null
+      const { data: existingUnions } = await supabase
+        .from('unions')
+        .select('*')
+        .or(`p1.eq.${fatherId},p2.eq.${fatherId}`);
 
-    // Добавляем edges: родитель → union, персона → union, union → персона
-    await supabase.from('edges').insert([
-      { source: String(person.parentId), target: unionId },
-      { source: unionId, target: String(newPerson.id) },
-    ]);
+      let unionId: string;
+      if (existingUnions && existingUnions.length > 0) {
+        unionId = existingUnions[0].id;
+      } else {
+        const newUnionId = 'u' + Date.now();
+        const { error: unionError } = await supabase.from('unions').insert([
+          {
+            id: newUnionId,
+            p1: fatherId,
+            p2: null,
+            type: 'marriage',
+            label: 'Незаконнорождённый',
+          },
+        ]);
+        if (unionError) throw new Error('addPerson union: ' + unionError.message);
+        unionId = newUnionId;
+      }
+
+      const { error: edgesError } = await supabase.from('edges').insert([
+        { source: String(fatherId), target: unionId },
+        { source: unionId, target: String(newPerson.id) },
+      ]);
+      if (edgesError) throw new Error('addPerson edges: ' + edgesError.message);
+    } else if (motherId) {
+      // Только мать — аналогично
+      const { data: existingUnions } = await supabase
+        .from('unions')
+        .select('*')
+        .or(`p1.eq.${motherId},p2.eq.${motherId}`);
+
+      let unionId: string;
+      if (existingUnions && existingUnions.length > 0) {
+        unionId = existingUnions[0].id;
+      } else {
+        const newUnionId = 'u' + Date.now();
+        const { error: unionError } = await supabase.from('unions').insert([
+          {
+            id: newUnionId,
+            p1: motherId,
+            p2: null,
+            type: 'marriage',
+            label: 'Незаконнорождённый',
+          },
+        ]);
+        if (unionError) throw new Error('addPerson union: ' + unionError.message);
+        unionId = newUnionId;
+      }
+
+      const { error: edgesError } = await supabase.from('edges').insert([
+        { source: String(motherId), target: unionId },
+        { source: unionId, target: String(newPerson.id) },
+      ]);
+      if (edgesError) throw new Error('addPerson edges: ' + edgesError.message);
+    }
   }
 
-  // Если relation === 'spouse' — создаём новый union
-  if (person.relation === 'spouse' && person.parentId && person.unionLabel) {
+  // === ЛОГИКА ДЛЯ 'spouse' ===
+  if (person.relation === 'spouse' && person.fatherId && person.unionLabel) {
     const newUnionId = 'u' + Date.now();
-    await supabase.from('unions').insert([
+    const { error: unionError } = await supabase.from('unions').insert([
       {
         id: newUnionId,
-        p1: person.parentId,
+        p1: person.fatherId,
         p2: newPerson.id,
         type: 'marriage',
         label: person.unionLabel,
       },
     ]);
-    await supabase.from('edges').insert([
-      { source: String(person.parentId), target: newUnionId },
+    if (unionError) throw new Error('addPerson union: ' + unionError.message);
+
+    const { error: edgesError } = await supabase.from('edges').insert([
+      { source: String(person.fatherId), target: newUnionId },
       { source: String(newPerson.id), target: newUnionId },
     ]);
+    if (edgesError) throw new Error('addPerson edges: ' + edgesError.message);
   }
 
   return newPerson;

@@ -62,7 +62,7 @@ describe('AddPersonModal', () => {
     // Тест 3: Рендерит селект связи
     it('рендерит селект для выбора типа связи', () => {
         renderModal();
-        expect(screen.getByLabelText(/Связать с персоной/i)).toBeInTheDocument();
+        expect(screen.getByLabelText(/Тип связи/i)).toBeInTheDocument();
     });
 
     // === Тест 4: Ввод в поля ===
@@ -75,19 +75,20 @@ describe('AddPersonModal', () => {
     });
 
     // === Тест 5: Выбор типа связи показывает выбор персоны ===
-    it('показывает выбор персоны при выборе "Как ребёнка от союза"', async () => {
+    it('показывает поля Отец и Мать при выборе "Как ребёнка от союза"', async () => {
         const user = userEvent.setup();
         renderModal();
-        const relationSelect = screen.getByLabelText(/Связать с персоной/i) as HTMLSelectElement;
+        const relationSelect = screen.getByLabelText(/Тип связи/i) as HTMLSelectElement;
         await user.selectOptions(relationSelect, 'child');
-        expect(screen.getByLabelText(/Выберите персону/i)).toBeInTheDocument();
+        expect(screen.getByLabelText(/Отец/i)).toBeInTheDocument();
+        expect(screen.getByLabelText(/Мать/i)).toBeInTheDocument();
     });
 
     // Тест 6: Выбор "супруг" показывает поле названия союза
     it('показывает поле названия союза при выборе "Как супруга/супругу"', async () => {
         const user = userEvent.setup();
         renderModal();
-        const relationSelect = screen.getByLabelText(/Связать с персоной/i) as HTMLSelectElement;
+        const relationSelect = screen.getByLabelText(/Тип связи/i) as HTMLSelectElement;
         await user.selectOptions(relationSelect, 'spouse');
         expect(screen.getByLabelText(/Название союза/i)).toBeInTheDocument();
     });
@@ -123,7 +124,8 @@ describe('AddPersonModal', () => {
             dates: '778-840',
             bio: 'Сын Карла.',
             relation: '',
-            parentId: null,
+            fatherId: null,
+            motherId: null,
             unionLabel: '',
         });
     });

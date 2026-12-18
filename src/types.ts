@@ -44,7 +44,8 @@ export interface AddPersonForm {
     dates: string;
     bio: string;
     relation: '' | 'child' | 'spouse';
-    parentId: number | null;
+    fatherId: number | null;   // ← было parentId
+    motherId: number | null;   // ← новое
     unionLabel: string;
 }
 

@@ -200,29 +200,28 @@ function FamilyTree() {
 
     // === HANDLERS: добавление персоны ===
         const handleAddPerson = useCallback((data: AddPersonForm) => {
-        addPerson({
-            name: data.name,
-            role: data.role,
-            dates: data.dates,
-            bio: data.bio,
-            x: Math.floor(100 + Math.random() * 500),
-            y: Math.floor(100 + Math.random() * 300),
-            relation: data.relation,
-            parentId: data.parentId,
-            unionLabel: data.unionLabel,
-        })
-            .then((newPerson: Person) => {
-                setTreeData(prev => ({
-                    ...prev,
-                    nodes: [...prev.nodes, newPerson],
-                }));
-                setIsAddModalOpen(false);
+            addPerson({
+                name: data.name,
+                role: data.role,
+                dates: data.dates,
+                bio: data.bio,
+                x: Math.floor(100 + Math.random() * 500),
+                y: Math.floor(100 + Math.random() * 300),
+                relation: data.relation,
+                fatherId: data.fatherId,
+                motherId: data.motherId,
+                unionLabel: data.unionLabel,
             })
-            .catch((err: Error) => {
-                console.error('Failed to add person:', err);
-                alert('Не удалось добавить персону');
-            });
-    }, []);
+                .then(async () => {
+                    const fresh = await loadTree();
+                    if (fresh) setTreeData(fresh);
+                    setIsAddModalOpen(false);
+                })
+                .catch((err: Error) => {
+                    console.error('Failed to add person:', err);
+                    alert('Не удалось добавить персону: ' + err.message);
+                });
+        }, []);
 
     const handleFindPath = () => {
         if (pathFromId === '' || pathToId === '') {
