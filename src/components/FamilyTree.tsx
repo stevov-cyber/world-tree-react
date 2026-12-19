@@ -38,10 +38,7 @@ interface UnionWithPosition extends Union {
 
 function FamilyTree() {
     // === STATE ===
-    const [treeData, setTreeData] = useState<TreeData>(() => {
-        const saved = localStorage.getItem('worldTreeData');
-        return saved ? JSON.parse(saved) : defaultData;
-    });
+    const [treeData, setTreeData] = useState<TreeData>(defaultData);
 
     const [zoom, setZoom] = useState<number>(1);
     const [pan, setPan] = useState<Position>({ x: 0, y: 0 });
@@ -75,11 +72,6 @@ function FamilyTree() {
 
     // === КЛЮЧ ДЛЯ ПЕРЕЗАПУСКА АНИМАЦИИ ===
     const [animationKey, setAnimationKey] = useState<number>(0);
-
-    // === EFFECTS ===
-    useEffect(() => {
-        localStorage.setItem('worldTreeData', JSON.stringify(treeData));
-    }, [treeData]);
 
     useEffect(() => {
         const el = containerRef.current;
@@ -123,7 +115,7 @@ function FamilyTree() {
     useEffect(() => {
         loadTree()
             .then((data) => {
-                if (data && data.nodes.length > 0) {
+                if (data) {
                     setTreeData(data);
                 }
                 setIsLoading(false);
@@ -409,14 +401,17 @@ function FamilyTree() {
     // === RENDER ===
     return (
         <div className="tree-page">
-                        {isLoading && (
-                <div style={{ position: 'absolute', top: 10, left: '50%', transform: 'translateX(-50%)', zIndex: 200, color: '#d4af37', fontSize: '14px' }}>
-                    ⏳ Загрузка древа из базы…
+            {isLoading && (
+                <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', zIndex: 200, color: '#d4af37', fontSize: '18px', textAlign: 'center' }}>
+                    <div>⏳ Загрузка древа из базы…</div>
+                    <div style={{ fontSize: '14px', marginTop: '10px', opacity: 0.7 }}>Пожалуйста, подождите</div>
                 </div>
             )}
             {loadError && (
-                <div style={{ position: 'absolute', top: 30, left: '50%', transform: 'translateX(-50%)', zIndex: 200, color: '#cd5c5c', fontSize: '13px' }}>
-                    ⚠️ База недоступна, показаны локальные данные: {loadError}
+                <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', zIndex: 200, color: '#cd5c5c', fontSize: '16px', textAlign: 'center', background: 'rgba(0,0,0,0.8)', padding: '20px', borderRadius: '8px' }}>
+                    <div>⚠️ База недоступна</div>
+                    <div style={{ fontSize: '14px', marginTop: '10px', opacity: 0.8 }}>{loadError}</div>
+                    <div style={{ fontSize: '12px', marginTop: '15px', opacity: 0.6 }}>Проверьте подключение к интернету</div>
                 </div>
             )}
             <div className="control-panel">
